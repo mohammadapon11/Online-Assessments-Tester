@@ -97,7 +97,7 @@ export function AppHeader({ isLoginPage = false, title = "Dashboard" }: AppHeade
               onClick={() => isHydrated && setShowDropdown(!showDropdown)}
               className="flex items-center gap-3 cursor-pointer hover:bg-gray-100 p-2 rounded-lg transition-colors"
             >
-              <div className="text-right">
+              <div className="text-right sm:block hidden">
                 <p className="text-[#111827] font-semibold text-[15px]">Arif Hossain</p>
                 <p className="text-[#6b7280] text-[13px]">Ref. ID - 16101121</p>
               </div>

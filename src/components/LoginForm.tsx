@@ -11,10 +11,11 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { PasswordInput } from "./PasswordInput";
 import { useAuthStore } from "@/lib/store";
+import { loginAPI } from "@/lib/api/auth";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(1, "Password is required"),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -34,6 +35,7 @@ export function LoginForm() {
   const isEmployerAuthenticated = useAuthStore((state) => state.isEmployerAuthenticated);
   const isCandidateAuthenticated = useAuthStore((state) => state.isCandidateAuthenticated);
   const [isLoading, setIsLoading] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const isHydrated = useHydration();
 
   useEffect(() => {
@@ -59,16 +61,26 @@ export function LoginForm() {
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
+    setLoginError(null);
     
-    if (data.email === "employer@example.com" && data.password === "password") {
-      employerLogin();
-      router.push("/employer/dashboard");
-    } else if (data.email === "candidate@example.com" && data.password === "password") {
-      candidateLogin();
-      router.push("/candidate/dashboard");
-    } else {
-      alert("Invalid credentials");
+    try {
+      const response = await loginAPI({ email: data.email, password: data.password });
+      
+      if (response.success && response.user) {
+        if (response.user.role === "employer") {
+          employerLogin();
+          router.push("/employer/dashboard");
+        } else if (response.user.role === "candidate") {
+          candidateLogin();
+          router.push("/candidate/dashboard");
+        }
+      } else {
+        setLoginError(response.message || "Login failed. Please try again.");
+      }
+    } catch {
+      setLoginError("An unexpected error occurred. Please try again.");
     }
+    
     setIsLoading(false);
   };
 
@@ -118,7 +130,20 @@ export function LoginForm() {
             >
               {isLoading ? "Logging in..." : "Sign In"}
             </Button>
+
+            {loginError && (
+              <p className="text-sm text-red-500 mt-3 text-center">{loginError}</p>
+            )}
           </form>
+
+          <div className="mt-6 p-4 bg-[#F3F5F8] rounded-lg">
+            <p className="text-[#475569] text-sm font-medium mb-2">Demo Credentials:</p>
+            <div className="space-y-1 text-[13px] text-[#64748B]">
+              <p><span className="font-medium">Employer:</span> employer@example.com</p>
+              <p><span className="font-medium">Candidate:</span> candidate@example.com</p>
+              <p><span className="font-medium">Password:</span> password</p>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

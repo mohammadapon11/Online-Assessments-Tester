@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { CheckCircle2 } from "lucide-react";
+import Image from "next/image";
 
 export default function ExamSuccessPage() {
   const router = useRouter();
@@ -37,7 +38,13 @@ export default function ExamSuccessPage() {
       <div className="w-full max-w-200 text-center">
         <div className="rounded-[14px] border border-[#E5EAF2] bg-white p-8 shadow-[0_10px_24px_rgba(15,23,42,0.04)] sm:p-10">
           <div className="flex justify-center">
-            <CheckCircle2 className="h-20 w-20 text-[#22C55E]" />
+            <Image
+                src="/images/success/success.svg" 
+                alt="Profile" 
+                width={40} 
+                height={40}
+                className="w-10 h-10 rounded-full"
+                />            
           </div>
 
           <h1 className="mt-6 text-[24px] font-bold text-[#334155]">
