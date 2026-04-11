@@ -79,12 +79,6 @@ export function TestCard(props: TestCardProps) {
 
   return (
     <div className="relative bg-white border border-[#e5e7eb] rounded-xl p-7 hover:shadow-md transition-shadow">
-      {/* New Badge */}
-      {test.isNew && (
-        <div className="absolute -top-3 -right-3 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-          <span className="text-white font-bold text-sm">N</span>
-        </div>
-      )}
 
       {/* Title */}
       <h3 className="text-[#111827] font-semibold text-[18px] leading-[1.3] mb-4">{test.title}</h3>

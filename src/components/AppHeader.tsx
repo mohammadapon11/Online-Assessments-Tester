@@ -116,7 +116,7 @@ export function AppHeader({ isLoginPage = false, title = "Dashboard" }: AppHeade
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-[13px] font-medium text-[#EF4444] transition-colors hover:bg-[#FEF2F2]"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-[13px] font-medium text-[#EF4444] cursor-pointer transition-colors hover:bg-[#FEF2F2]"
                 >
                   <LogOut className="h-4 w-4" />
                   Logout
