@@ -12,7 +12,7 @@ A modern online assessment platform built with Next.js, featuring role-based aut
 
 ## 📹 Video Recording
 
-**Recorded Link:** 
+**Recorded Link:** https://drive.google.com/file/d/1SGqdbHBsiIum4TuXSsiHoJ0Zty0ll2oU/view?usp=drivesdk
 
 ---
 
