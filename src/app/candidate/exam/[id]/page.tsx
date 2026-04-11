@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Italic,
@@ -241,11 +241,52 @@ function ExamCanvas({ examSession }: { examSession: ExamTemplate }) {
   const [timeLeft, setTimeLeft] = useState(examSession.durationInSeconds);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [showTabWarning, setShowTabWarning] = useState(false);
+  const [tabSwitchCount, setTabSwitchCount] = useState(0);
+  const [showFullscreenWarning, setShowFullscreenWarning] = useState(false);
   const [timeoutTriggered, setTimeoutTriggered] = useState(() => timeLeft <= 0);
+  const isHydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const showTimeoutModal = timeLeft <= 0 && timeoutTriggered;
 
   useEffect(() => {
+    if (!isHydrated) return;
+
+    const requestFullscreen = () => {
+      if (typeof document !== 'undefined' && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    };
+
+    requestFullscreen();
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        setTabSwitchCount((prev) => prev + 1);
+        setShowTabWarning(true);
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      if (typeof document !== 'undefined' && !document.fullscreenElement) {
+        setShowFullscreenWarning(true);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, [isHydrated]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
     const timer = window.setInterval(() => {
       setTimeLeft((previous) => {
         const newTime = Math.max(0, previous - 1);
@@ -257,29 +298,7 @@ function ExamCanvas({ examSession }: { examSession: ExamTemplate }) {
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [timeoutTriggered, examSession.questions.length]);
-
-  useEffect(() => {
-    if (showTimeoutModal && examSession.questions.length > 0) {
-      const timeoutSubmit = setTimeout(() => {
-        router.push(`/candidate/exam/${examSession.id}/success`);
-      }, 3000);
-      return () => clearTimeout(timeoutSubmit);
-    }
-  }, [showTimeoutModal, router, examSession.id, examSession.questions.length]);
-
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        setShowTabWarning(true);
-      } else {
-        setShowTabWarning(false);
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, []);
+  }, [isHydrated, timeoutTriggered, examSession.questions.length]);
 
   const currentQuestion = examSession.questions[currentQuestionIndex];
 
@@ -352,22 +371,64 @@ function ExamCanvas({ examSession }: { examSession: ExamTemplate }) {
         </div>
       )}
 
-      {showTabWarning && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      {showTabWarning ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" style={{ display: 'flex' }}>
           <div className="mx-4 w-full max-w-[400px] rounded-[14px] bg-white p-6 text-center shadow-xl">
-            <h2 className="text-[20px] font-bold text-[#EF4444]">Tab Switch Detected!</h2>
+            <h2 className="text-[20px] font-bold text-[#EF4444]">Tab Switch Detected! ({tabSwitchCount} times)</h2>
             <p className="mt-2 text-[14px] text-[#64748B]">
               Please do not switch tabs during the exam. This may be recorded as a violation.
             </p>
-            <button
-              onClick={() => setShowTabWarning(false)}
-              className="mt-4 inline-flex h-[38px] items-center justify-center rounded-[9px] bg-[linear-gradient(90deg,#6B2DF7_0%,#6F36FF_100%)] px-5 text-[12px] font-semibold text-white"
-            >
-              I Understand
-            </button>
+            <div className="mt-4 flex justify-center gap-3">
+              <button
+                onClick={() => {
+                  setShowTabWarning(false);
+                  router.push("/candidate/dashboard");
+                }}
+                className="inline-flex h-[38px] items-center justify-center rounded-[9px] border border-[#EF4444] px-4 text-[12px] font-semibold text-[#EF4444]"
+              >
+                Exit Exam
+              </button>
+              <button
+                onClick={() => setShowTabWarning(false)}
+                className="inline-flex h-[38px] items-center justify-center rounded-[9px] bg-[linear-gradient(90deg,#6B2DF7_0%,#6F36FF_100%)] px-5 text-[12px] font-semibold text-white"
+              >
+                I Understand
+              </button>
+            </div>
           </div>
         </div>
-      )}
+      ) : null}
+
+      {showFullscreenWarning ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" style={{ display: 'flex' }}>
+          <div className="mx-4 w-full max-w-[400px] rounded-[14px] bg-white p-6 text-center shadow-xl">
+            <h2 className="text-[20px] font-bold text-[#EF4444]">Fullscreen Required!</h2>
+            <p className="mt-2 text-[14px] text-[#64748B]">
+              Please stay in fullscreen mode during the exam. Exiting fullscreen may be recorded as a violation.
+            </p>
+            <div className="mt-4 flex justify-center gap-3">
+              <button
+                onClick={() => {
+                  setShowFullscreenWarning(false);
+                  router.push("/candidate/dashboard");
+                }}
+                className="inline-flex h-[38px] items-center justify-center rounded-[9px] border border-[#EF4444] px-4 text-[12px] font-semibold text-[#EF4444]"
+              >
+                Exit Exam
+              </button>
+              <button
+                onClick={() => {
+                  setShowFullscreenWarning(false);
+                  document.documentElement.requestFullscreen().catch(() => {});
+                }}
+                className="inline-flex h-[38px] items-center justify-center rounded-[9px] bg-[linear-gradient(90deg,#6B2DF7_0%,#6F36FF_100%)] px-5 text-[12px] font-semibold text-white"
+              >
+                Enter Fullscreen
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div className="flex min-h-screen flex-col bg-[#F7F9FC]">
       <main className="flex-1 px-4 py-8 md:px-8 md:py-10">

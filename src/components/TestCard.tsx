@@ -67,7 +67,7 @@ export function TestCard(props: TestCardProps) {
         <button
           type="button"
           onClick={candidateCard.onAction}
-          className="mt-7 inline-flex h-[42px] min-w-[142px] items-center justify-center rounded-[14px] border border-[#6B46FF] px-7 text-[15px] font-semibold text-[#5A3FFF] transition-colors hover:bg-[#F4F1FF]"
+          className="mt-7 inline-flex h-[42px] min-w-[142px] items-center justify-center rounded-[14px] border border-[#6B46FF] px-7 text-[15px] font-semibold text-[#5A3FFF] transition-colors hover:bg-[#F4F1FF] cursor-pointer"
         >
           {candidateCard.actionLabel ?? "Start"}
         </button>
